@@ -1,0 +1,403 @@
+/* ============================================================
+   ENHANCEMENTS.CSS — All 15 visual/interaction upgrades
+   ============================================================ */
+
+/* ══════════════════════════════════════════════════════════
+   1. ANIMATED GRADIENT MESH BACKGROUND (Aurora)
+══════════════════════════════════════════════════════════ */
+.aurora {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  overflow: hidden;
+}
+.aurora__blob {
+  position: absolute; border-radius: 50%; filter: blur(80px);
+  opacity: 0; /* shown in dark mode only */
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+.dark .aurora__blob { opacity: 1; }
+
+.aurora__blob--1 {
+  width: 600px; height: 600px; top: -100px; left: -100px;
+  background: radial-gradient(circle, rgba(74,250,140,0.18) 0%, transparent 70%);
+  animation: aurora-1 12s ease-in-out infinite alternate;
+}
+.aurora__blob--2 {
+  width: 500px; height: 500px; top: 20%; right: -80px;
+  background: radial-gradient(circle, rgba(99,102,241,0.14) 0%, transparent 70%);
+  animation: aurora-2 15s ease-in-out infinite alternate;
+}
+.aurora__blob--3 {
+  width: 400px; height: 400px; bottom: 10%; left: 30%;
+  background: radial-gradient(circle, rgba(74,250,140,0.08) 0%, transparent 70%);
+  animation: aurora-3 18s ease-in-out infinite alternate;
+}
+@keyframes aurora-1 {
+  0%   { transform: translate(0,0) scale(1); }
+  50%  { transform: translate(80px, 60px) scale(1.15); }
+  100% { transform: translate(20px, 120px) scale(0.9); }
+}
+@keyframes aurora-2 {
+  0%   { transform: translate(0,0) scale(1); }
+  50%  { transform: translate(-60px, 80px) scale(1.2); }
+  100% { transform: translate(-30px, -40px) scale(0.85); }
+}
+@keyframes aurora-3 {
+  0%   { transform: translate(0,0) scale(1); }
+  50%  { transform: translate(40px,-50px) scale(1.1); }
+  100% { transform: translate(-60px, 30px) scale(1.25); }
+}
+
+/* ══════════════════════════════════════════════════════════
+   2. PHOTO GLOWING ACCENT RING
+══════════════════════════════════════════════════════════ */
+.hero__photo-ring {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  padding: 3px; border-radius: 28px; /* matches --r-xl */
+  background: conic-gradient(
+    from var(--ring-angle, 0deg),
+    var(--c-accent) 0deg,
+    rgba(99,102,241,0.8) 90deg,
+    rgba(74,250,140,0.3) 180deg,
+    rgba(99,102,241,0.4) 270deg,
+    var(--c-accent) 360deg
+  );
+  animation: ring-spin 4s linear infinite;
+}
+@property --ring-angle {
+  syntax: '<angle>'; initial-value: 0deg; inherits: false;
+}
+@keyframes ring-spin { to { --ring-angle: 360deg; } }
+
+/* Fallback for browsers without @property */
+@supports not (background: conic-gradient(from 1deg, red, blue)) {
+  .hero__photo-ring { background: var(--c-accent); }
+}
+.hero__photo-ring .hero__photo-frame {
+  /* frame sits inside the ring — no extra border needed */
+  border: none;
+  box-shadow: none;
+  border-radius: 26px; /* 1px less than ring */
+}
+
+/* ══════════════════════════════════════════════════════════
+   3. MARQUEE TICKER STRIP
+══════════════════════════════════════════════════════════ */
+.marquee-strip {
+  overflow: hidden; border-top: 1px solid var(--c-border); border-bottom: 1px solid var(--c-border);
+  padding: 0.9rem 0; background: var(--c-bg-2);
+  position: relative;
+}
+.marquee-strip::before, .marquee-strip::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 80px; z-index: 2; pointer-events: none;
+}
+.marquee-strip::before { left: 0; background: linear-gradient(to right, var(--c-bg-2), transparent); }
+.marquee-strip::after  { right: 0; background: linear-gradient(to left, var(--c-bg-2), transparent); }
+.marquee-track {
+  display: flex; gap: 0; width: max-content;
+  animation: marquee-scroll 28s linear infinite;
+}
+.marquee-track:hover { animation-play-state: paused; }
+.marquee-group {
+  display: flex; align-items: center; gap: 0; flex-shrink: 0;
+}
+.marquee-item {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-family: var(--ff-mono); font-size: 0.75rem; font-weight: 500;
+  color: var(--c-text-3); padding: 0 1.75rem; white-space: nowrap;
+  letter-spacing: 0.04em; text-transform: uppercase;
+}
+.marquee-item__dot { width: 4px; height: 4px; border-radius: 50%; background: var(--c-accent); flex-shrink: 0; }
+@keyframes marquee-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+/* ══════════════════════════════════════════════════════════
+   4. BENTO GRID
+══════════════════════════════════════════════════════════ */
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: auto;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+.bento-card {
+  background: var(--c-bg-2); border: 1px solid var(--c-border);
+  border-radius: var(--r-lg); padding: 1rem 0.85rem;
+  container-type: inline-size;
+  transition: border-color 0.25s, transform 0.25s;
+  overflow: hidden; position: relative;
+}
+.bento-card:hover { border-color: var(--c-border-2); transform: translateY(-3px); }
+
+/* Spans */
+.bento-card--wide  { grid-column: span 2; }
+.bento-card--tall  { grid-row: span 2; }
+.bento-card--full  { grid-column: span 4; }
+
+.bento-card__label { font-family: var(--ff-mono); font-size: clamp(0.55rem, 6.5cqw, 0.67rem); text-transform: uppercase; letter-spacing: 0.05em; color: var(--c-text-3); margin-bottom: 0.5rem; }
+.bento-card__value { font-family: var(--ff-head); font-size: clamp(1.1rem, 17cqw, 1.8rem); font-weight: 800; color: var(--c-accent); line-height: 1; }
+.bento-card__sub   { font-size: 0.8rem; color: var(--c-text-3); margin-top: 0.25rem; }
+.bento-card__title { font-family: var(--ff-head); font-weight: 700; font-size: 1rem; color: var(--c-text); margin-bottom: 0.35rem; }
+.bento-card__body  { font-size: 0.85rem; color: var(--c-text-2); line-height: 1.7; }
+
+
+
+/* Status dot */
+.bento-status { display: flex; align-items: center; gap: 0.5rem; }
+.bento-status__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c-accent); flex-shrink: 0; animation: pulse-dot 2.5s ease-in-out infinite; }
+.bento-status__text { font-size: 0.82rem; color: var(--c-text-2); font-weight: 500; }
+
+@media (max-width: 768px) {
+  .bento-grid { grid-template-columns: 1fr 1fr; }
+  .bento-card--wide { grid-column: span 2; }
+  .bento-card--full { grid-column: span 2; }
+}
+@media (max-width: 480px) {
+  .bento-grid { grid-template-columns: 1fr; }
+  .bento-card--wide, .bento-card--full { grid-column: span 1; }
+}
+
+/* Bento grid card content container queries to prevent text overflow */
+@container (max-width: 160px) {
+  .bento-card__value {
+    font-size: 1.6rem;
+  }
+  .bento-card__label {
+    font-size: 0.58rem;
+    letter-spacing: 0.05em;
+  }
+  .bento-card__sub {
+    font-size: 0.72rem;
+  }
+}
+
+/* Bento Education Card styling */
+.bento-edu {
+  display: flex;
+  flex-direction: row;
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+  text-align: left;
+}
+.bento-edu__item {
+  flex: 1;
+}
+.bento-edu__item:nth-child(2) {
+  border-left: 1px solid var(--c-border);
+  padding-left: 1.5rem;
+}
+.bento-card__meta {
+  font-family: var(--ff-mono);
+  font-size: 0.72rem;
+  color: var(--c-accent);
+  margin-top: 0.25rem;
+}
+@media (max-width: 768px) {
+  .bento-edu {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .bento-edu__item:nth-child(2) {
+    border-left: none;
+    padding-left: 0;
+    border-top: 1px solid var(--c-border);
+    padding-top: 0.75rem;
+  }
+}
+
+/* Bento card grid layout for larger viewports to prevent empty vertical stretch */
+@media (min-width: 769px) {
+  .bento-grid {
+    margin-top: 0;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   5. PROJECT CARDS — UNIQUE COLOR ACCENTS
+══════════════════════════════════════════════════════════ */
+.work__card { --card-accent: var(--c-accent); }
+.work__card[data-accent="indigo"]  { --card-accent: #818CF8; }
+.work__card[data-accent="orange"]  { --card-accent: #FB923C; }
+.work__card[data-accent="cyan"]    { --card-accent: #22D3EE; }
+
+.work__card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--card-accent);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  opacity: 0; transition: opacity 0.3s;
+}
+.work__card:hover::before { opacity: 1; }
+.work__card:hover { background: var(--c-bg-2); }
+.work__card-category { color: var(--card-accent); }
+
+/* ══════════════════════════════════════════════════════════
+   6. HERO NAME — PER-LETTER STAGGER ANIMATION
+══════════════════════════════════════════════════════════ */
+.hero__name-letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(30px) rotate(-3deg);
+  animation: letter-in 0.5s var(--ease-out) forwards;
+  animation-delay: var(--letter-delay, 0ms);
+}
+@keyframes letter-in {
+  to { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+/* Space between words */
+.hero__name-space { display: inline-block; width: 0.3em; }
+
+/* ══════════════════════════════════════════════════════════
+   7. PROJECTS HORIZONTAL SCROLL (desktop)
+══════════════════════════════════════════════════════════ */
+@media (min-width: 900px) {
+  .work__grid--horizontal {
+    display: flex; gap: 1.5rem;
+    overflow-x: auto; overflow-y: visible;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 1rem;
+    cursor: grab;
+    /* hide scrollbar but keep scroll */
+    scrollbar-width: none;
+  }
+  .work__grid--horizontal::-webkit-scrollbar { display: none; }
+  .work__grid--horizontal.grabbing { cursor: grabbing; }
+  .work__grid--horizontal .work__card {
+    width: 400px;
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    border-radius: var(--r-lg);
+  }
+  /* Scroll hint fade */
+  .work__scroll-hint {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-family: var(--ff-mono); font-size: 0.72rem; color: var(--c-text-3);
+    margin-top: 1rem;
+  }
+  .work__scroll-hint svg { animation: nudge 1.5s ease-in-out infinite; }
+  @keyframes nudge { 0%,100%{transform:translateX(0)} 50%{transform:translateX(6px)} }
+}
+@media (max-width: 899px) {
+  .work__scroll-hint { display: none; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   8. MAGNETIC BUTTONS
+══════════════════════════════════════════════════════════ */
+.btn--magnetic { transition: transform 0.2s var(--ease); will-change: transform; }
+
+/* ══════════════════════════════════════════════════════════
+   9. SECTION NUMBER COUNTER
+══════════════════════════════════════════════════════════ */
+.section-tag { display: inline-block; }
+.section-tag .count-num {
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+  transition: none;
+}
+
+/* ══════════════════════════════════════════════════════════
+   10. SCROLL PROGRESS BAR
+══════════════════════════════════════════════════════════ */
+.progress-bar {
+  position: fixed; top: 0; left: 0; z-index: 9999;
+  height: 2px; width: 0%;
+  background: linear-gradient(90deg, var(--c-accent), #818CF8, var(--c-accent));
+  background-size: 200% 100%;
+  animation: shimmer-bar 3s linear infinite;
+  transition: width 0.1s linear;
+  pointer-events: none;
+}
+@keyframes shimmer-bar { 0%{background-position:0 0} 100%{background-position:200% 0} }
+
+/* ══════════════════════════════════════════════════════════
+   11. FOOTER — BIG CTA STATEMENT
+══════════════════════════════════════════════════════════ */
+.footer-cta {
+  background: var(--c-bg-2);
+  border-top: 1px solid var(--c-border);
+  padding: 5rem 0;
+  text-align: center;
+  position: relative; overflow: hidden;
+}
+.footer-cta__watermark {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  font-family: var(--ff-head); font-size: clamp(3rem, 14vw, 12rem);
+  font-weight: 900; letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--c-border-2);
+  white-space: nowrap; pointer-events: none; user-select: none;
+  opacity: 0.5;
+}
+.footer-cta__content { position: relative; z-index: 1; }
+.footer-cta__eyebrow { font-family: var(--ff-mono); font-size: 0.75rem; color: var(--c-accent); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 1rem; }
+.footer-cta__title {
+  font-family: var(--ff-head); font-size: clamp(2.4rem, 6vw, 5rem);
+  font-weight: 800; letter-spacing: -0.03em; line-height: 1.05;
+  margin-bottom: 2rem;
+}
+.footer-cta__title em { font-style: italic; color: var(--c-accent); }
+.footer-cta__actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+/* ══════════════════════════════════════════════════════════
+   12. NAV SLIDING ACTIVE INDICATOR
+══════════════════════════════════════════════════════════ */
+.nav__indicator {
+  position: absolute; bottom: -1px; left: 0;
+  height: 2px; background: var(--c-accent);
+  border-radius: 2px; transition: left 0.3s var(--ease), width 0.3s var(--ease);
+  pointer-events: none;
+}
+.nav__links { position: relative; }
+
+/* ══════════════════════════════════════════════════════════
+   13. SKILLS WITH TECH LOGOS (CDN SVG)
+══════════════════════════════════════════════════════════ */
+.skill-logo-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 0.75rem; margin-top: 1.25rem;
+}
+.skill-logo-item {
+  display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+  background: var(--c-bg); border: 1px solid var(--c-border);
+  border-radius: var(--r); padding: 0.75rem 0.5rem;
+  transition: border-color 0.2s, transform 0.2s;
+  cursor: default;
+}
+.skill-logo-item:hover { border-color: var(--c-border-2); transform: translateY(-3px); }
+.skill-logo-item img { width: 28px; height: 28px; object-fit: contain; }
+.skill-logo-item span { font-family: var(--ff-mono); font-size: 0.62rem; color: var(--c-text-3); text-align: center; }
+
+/* ══════════════════════════════════════════════════════════
+   14. DARK/LIGHT THEME — CIRCULAR WIPE TRANSITION
+══════════════════════════════════════════════════════════ */
+.theme-wipe {
+  position: fixed; inset: 0; z-index: 99998; pointer-events: none;
+  background: var(--wipe-color, #080C14);
+  clip-path: circle(0% at var(--wipe-x, 95%) var(--wipe-y, 5%));
+  transition: clip-path 0.55s var(--ease-out);
+}
+.theme-wipe.expanding { clip-path: circle(150% at var(--wipe-x, 95%) var(--wipe-y, 5%)); }
+
+/* ══════════════════════════════════════════════════════════
+   15. "CURRENTLY BUILDING" LIVE STATUS CARD
+══════════════════════════════════════════════════════════ */
+.live-status {
+  display: inline-flex; align-items: center; gap: 0.75rem;
+  background: var(--c-bg-2); border: 1px solid var(--c-border);
+  border-radius: var(--r); padding: 0.65rem 1rem;
+  margin-top: 1.5rem;
+}
+.live-status__pulse {
+  width: 8px; height: 8px; border-radius: 50%; background: #F59E0B;
+  box-shadow: 0 0 0 3px rgba(245,158,11,0.2);
+  animation: pulse-amber 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+@keyframes pulse-amber {
+  0%,100% { box-shadow: 0 0 0 3px rgba(245,158,11,0.2); }
+  50%      { box-shadow: 0 0 0 7px rgba(245,158,11,0.05); }
+}
+.live-status__label { font-family: var(--ff-mono); font-size: 0.7rem; color: var(--c-text-3); text-transform: uppercase; letter-spacing: 0.06em; }
+.live-status__text { font-size: 0.82rem; color: var(--c-text-2); font-weight: 500; }
